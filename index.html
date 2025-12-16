@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تحرير الفيديو - Video Editor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+            touch-action: manipulation;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        .container {
+            background: #0f0f23;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 400px;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            margin-bottom: 3px;
+        }
+
+        .header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 15px;
+        }
+
+        .upload-section {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .upload-btn {
+            background: #2a5298;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            display: inline-block;
+            border: 2px solid #3a6cb5;
+            min-width: 150px;
+        }
+
+        .upload-btn:hover {
+            background: #1e3c72;
+            transform: translateY(-1px);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .video-preview {
+            width: 100%;
+            height: 250px;
+            background: #1a1a2e;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 15px;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid #2a2a3e;
+        }
+
+        .video-preview video {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .controls {
+            background: #1a1a2e;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #2a2a3e;
+        }
+
+        .control-group {
+            margin-bottom: 12px;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 12px;
+            color: #fff;
+        }
+
+        .slider {
+            width: 100%;
+            height: 5px;
+            border-radius: 2.5px;
+            background: #2a2a3e;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #ffd700;
+            cursor: pointer;
+            border: 2px solid #fff;
+        }
+
+        .slider::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #ffd700;
+            cursor: pointer;
+            border: 2px solid #fff;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            flex: 1;
+            min-width: 80px;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .save-btn {
+            background: #10b981;
+        }
+
+        .save-btn:hover {
+            background: #059669;
+        }
+
+        .reset-btn {
+            background: #ef4444;
+        }
+
+        .reset-btn:hover {
+            background: #dc2626;
+        }
+
+        .filter-btn {
+            background: #f59e0b;
+        }
+
+        .filter-btn:hover {
+            background: #d97706;
+        }
+
+        .iphone-filter-btn {
+            background: #8b5cf6;
+        }
+
+        .iphone-filter-btn:hover {
+            background: #7c3aed;
+        }
+
+        .footer {
+            padding: 10px;
+            text-align: center;
+            font-size: 10px;
+            color: #666;
+            background: #1a1a2e;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1000;
+            max-width: 90%;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                border-radius: 10px;
+            }
+            
+            .header {
+                padding: 12px;
+            }
+            
+            .header h1 {
+                font-size: 18px;
+            }
+            
+            .header p {
+                font-size: 11px;
+            }
+            
+            .main-content {
+                padding: 12px;
+            }
+            
+            .video-preview {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>تحرير الفيديو</h1>
+            <p>أضف التشبع والضبط للفيديوهات الخاصة بك</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="upload-section">
+                <input type="file" id="fileInput" class="file-input" accept="video/*">
+                <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                    🎥 اختيار فيديو
+                </button>
+            </div>
+            
+            <div class="video-preview" id="videoPreview">
+                <div style="text-align: center; color: #666;">
+                    <div style="font-size: 40px; margin-bottom: 8px;">🎥</div>
+                    <p style="font-size: 12px;">اختر فيديو لبدء التحرير</p>
+                </div>
+            </div>
+            
+            <div class="controls" id="controls" style="display: none;">
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>التشبع</span>
+                        <span id="saturationValue">100%</span>
+                    </div>
+                    <input type="range" class="slider" id="saturation" min="0" max="200" value="100">
+                </div>
+                
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>السطوع</span>
+                        <span id="brightnessValue">100%</span>
+                    </div>
+                    <input type="range" class="slider" id="brightness" min="0" max="200" value="100">
+                </div>
+                
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>التباين</span>
+                        <span id="contrastValue">100%</span>
+                    </div>
+                    <input type="range" class="slider" id="contrast" min="0" max="200" value="100">
+                </div>
+                
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>درجة اللون</span>
+                        <span id="hueValue">0°</span>
+                    </div>
+                    <input type="range" class="slider" id="hue" min="0" max="360" value="0">
+                </div>
+            </div>
+            
+            <div class="action-buttons" id="actionButtons" style="display: none;">
+                <button class="action-btn save-btn" onclick="saveVideo()">💾 حفظ</button>
+                <button class="action-btn reset-btn" onclick="resetFilters()">🔄 إعادة</button>
+                <button class="action-btn filter-btn" onclick="applyPreset('vibrant')">✨ مشبع</button>
+                <button class="action-btn iphone-filter-btn" onclick="applyIPhoneFilter()">📱 Edit iPhone</button>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Video Editor © 2024</p>
+        </div>
+    </div>
+    
+    <div class="toast" id="toast"></div>
+
+    <script>
+        let currentVideo = null;
+        let videoElement = null;
+        let originalVideoSrc = null;
+        let videoFilters = {
+            saturation: 100,
+            brightness: 100,
+            contrast: 100,
+            hue: 0
+        };
+        let videoDuration = 0;
+        let videoStartTime = 0;
+        
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file && file.type.startsWith('video/')) {
+                const url = URL.createObjectURL(file);
+                const video = document.createElement('video');
+                video.src = url;
+                
+                video.onloadedmetadata = function() {
+                    currentVideo = video;
+                    originalVideoSrc = url;
+                    videoDuration = video.duration;
+                    videoStartTime = Date.now();
+                    displayVideo(video);
+                    showControls();
+                };
+            } else {
+                showToast('الملف المختار ليس فيديو');
+            }
+        });
+        
+        function displayVideo(video) {
+            const preview = document.getElementById('videoPreview');
+            preview.innerHTML = '';
+            
+            videoElement = document.createElement('video');
+            videoElement.src = video.src;
+            videoElement.controls = false;
+            videoElement.loop = true;
+            videoElement.muted = true;
+            videoElement.autoplay = true;
+            
+            // Apply initial filters
+            applyVideoFilters();
+            
+            preview.appendChild(videoElement);
+            videoElement.play();
+        }
+        
+        function showControls() {
+            document.getElementById('controls').style.display = 'block';
+            document.getElementById('actionButtons').style.display = 'flex';
+        }
+        
+        const sliders = ['saturation', 'brightness', 'contrast', 'hue'];
+        sliders.forEach(slider => {
+            document.getElementById(slider).addEventListener('input', function() {
+                videoFilters[slider] = this.value;
+                applyVideoFilters();
+            });
+        });
+        
+        function applyVideoFilters() {
+            if (!videoElement) return;
+            
+            const saturation = document.getElementById('saturation').value;
+            const brightness = document.getElementById('brightness').value;
+            const contrast = document.getElementById('contrast').value;
+            const hue = document.getElementById('hue').value;
+            
+            document.getElementById('saturationValue').textContent = saturation + '%';
+            document.getElementById('brightnessValue').textContent = brightness + '%';
+            document.getElementById('contrastValue').textContent = contrast + '%';
+            document.getElementById('hueValue').textContent = hue + '°';
+            
+            videoElement.style.filter = `saturate(${saturation}%) brightness(${brightness}%) contrast(${contrast}%) hue-rotate(${hue}deg)`;
+        }
+        
+        function resetFilters() {
+            document.getElementById('saturation').value = 100;
+            document.getElementById('brightness').value = 100;
+            document.getElementById('contrast').value = 100;
+            document.getElementById('hue').value = 0;
+            videoFilters = { saturation: 100, brightness: 100, contrast: 100, hue: 0 };
+            applyVideoFilters();
+            showToast('تم إعادة الإعدادات');
+        }
+        
+        function applyPreset(preset) {
+            switch(preset) {
+                case 'vibrant':
+                    document.getElementById('saturation').value = 150;
+                    document.getElementById('brightness').value = 110;
+                    document.getElementById('contrast').value = 120;
+                    document.getElementById('hue').value = 0;
+                    videoFilters = { saturation: 150, brightness: 110, contrast: 120, hue: 0 };
+                    applyVideoFilters();
+                    showToast('تم تطبيق الفلتر المشبع');
+                    break;
+            }
+        }
+        
+        function applyIPhoneFilter() {
+            document.getElementById('saturation').value = 140;
+            document.getElementById('brightness').value = 105;
+            document.getElementById('contrast').value = 115;
+            document.getElementById('hue').value = 5;
+            videoFilters = { saturation: 140, brightness: 105, contrast: 115, hue: 5 };
+            applyVideoFilters();
+            showToast('تم تطبيق فلتر Edit iPhone');
+        }
+        
+        function saveVideo() {
+            if (!currentVideo) {
+                showToast('لا توجد فيديو لتحريرها');
+                return;
+            }
+            
+            showToast('يتم معالجة الفيديو بجودة فائقة... قد يستغرق بعض الوقت');
+            
+            try {
+                // Create a canvas to capture video frames
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = currentVideo.videoWidth;
+                canvas.height = currentVideo.videoHeight;
+                
+                // Use ultra high quality settings
+                const stream = canvas.captureStream(120); // 120 fps for ultra smooth
+                const mediaRecorder = new MediaRecorder(stream, {
+                    mimeType: 'video/webm;codecs=vp9',
+                    videoBitsPerSecond: 50000000, // 50 Mbps for ultra high quality
+                    videoCodec: 'vp9',
+                    width: canvas.width,
+                    height: canvas.height
+                });
+                
+                const chunks = [];
+                mediaRecorder.ondataavailable = function(e) {
+                    if (e.data.size > 0) {
+                        chunks.push(e.data);
+                    }
+                };
+                
+                mediaRecorder.onstop = function() {
+                    if (chunks.length > 0) {
+                        const blob = new Blob(chunks, { type: 'video/webm' });
+                        const url = URL.createObjectURL(blob);
+                        const link = document.createElement('a');
+                        link.href = url;
+                        link.download = `edited-video-ultra-quality-${Date.now()}.webm`;
+                        
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        
+                        URL.revokeObjectURL(url);
+                        showToast('تم حفظ الفيديو بنجاح بجودة فائقة');
+                    } else {
+                        showToast('فشل حفظ الفيديو - حاول مرة أخرى');
+                    }
+                };
+                
+                mediaRecorder.start();
+                
+                // Draw video frames to canvas with filters
+                let startTime = Date.now();
+                let processedFrames = 0;
+                let totalFrames = Math.ceil(videoDuration * 120); // 120 fps for ultra quality
+                
+                function drawFrame() {
+                    if (mediaRecorder.state === 'recording' && processedFrames < totalFrames) {
+                        // Calculate current position in video
+                        const elapsedTime = (Date.now() - startTime) / 1000;
+                        const progress = Math.min(elapsedTime / videoDuration, 1);
+                        
+                        // Set video time to match progress
+                        currentVideo.currentTime = progress * videoDuration;
+                        
+                        // Draw frame with filters
+                        ctx.filter = `saturate(${videoFilters.saturation}%) brightness(${videoFilters.brightness}%) contrast(${videoFilters.contrast}%) hue-rotate(${videoFilters.hue}deg)`;
+                        ctx.drawImage(currentVideo, 0, 0, canvas.width, canvas.height);
+                        
+                        processedFrames++;
+                        requestAnimationFrame(drawFrame);
+                    } else {
+                        // Stop recording when done
+                        if (mediaRecorder.state === 'recording') {
+                            mediaRecorder.stop();
+                        }
+                    }
+                }
+                
+                drawFrame();
+                
+            } catch (error) {
+                console.error('Error saving video:', error);
+                showToast('حدث خطأ أثناء حفظ الفيديو');
+            }
+        }
+        
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
